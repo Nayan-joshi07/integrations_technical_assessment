@@ -39,13 +39,28 @@ export const DataForm = ({ integrationType, credentials }) => {
         }
     }
 
-    const renderNotionContent = () => {
+    const renderFormattedContent = (title) => {
         if (!loadedData || !Array.isArray(loadedData)) return null;
+        
+        const getChipColor = (type) => {
+            const typeColors = {
+                'Contact': 'primary',
+                'Company': 'success',
+                'Deal': 'warning',
+                'Ticket': 'error',
+                'Quote': 'info',
+                'page': 'primary',
+                'database': 'success',
+                'Base': 'primary',
+                'Table': 'success',
+            };
+            return typeColors[type] || 'default';
+        };
         
         return (
             <Box sx={{ mt: 2 }}>
                 <Typography variant="h6" sx={{ mb: 2 }}>
-                    Synced Notion Content ({loadedData.length} items)
+                    {title} ({loadedData.length} items)
                 </Typography>
                 <List>
                     {loadedData.map((item, index) => (
@@ -71,7 +86,7 @@ export const DataForm = ({ integrationType, credentials }) => {
                                 </Box>
                                 <Chip 
                                     label={item.type || 'Unknown'} 
-                                    color="primary" 
+                                    color={getChipColor(item.type)} 
                                     size="small" 
                                 />
                             </Box>
@@ -85,8 +100,12 @@ export const DataForm = ({ integrationType, credentials }) => {
     return (
         <Box display='flex' justifyContent='center' alignItems='center' flexDirection='column' width='100%'>
             <Box display='flex' flexDirection='column' width='100%'>
-                {integrationType === 'Notion' && loadedData ? (
-                    renderNotionContent()
+                {(integrationType === 'Notion' || integrationType === 'HubSpot' || integrationType === 'Airtable') && loadedData ? (
+                    renderFormattedContent(
+                        integrationType === 'Notion' ? 'Synced Notion Content' :
+                        integrationType === 'HubSpot' ? 'Synced HubSpot Data' :
+                        'Synced Airtable Data'
+                    )
                 ) : (
                     <TextField
                         label="Loaded Data"
