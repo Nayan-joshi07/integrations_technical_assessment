@@ -4,11 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from integrations.airtable import authorize_airtable, get_items_airtable, oauth2callback_airtable, get_airtable_credentials
 from integrations.notion import authorize_notion, get_items_notion, oauth2callback_notion, get_notion_credentials
 from integrations.hubspot import authorize_hubspot, get_hubspot_credentials, get_items_hubspot, oauth2callback_hubspot
+from integrations.slack import authorize_slack, get_slack_credentials, get_items_slack, oauth2callback_slack
 
 app = FastAPI()
 
 origins = [
-    "http://localhost:3000",  # React app address
+    "https://localhost:3000",  # React app address
 ]
 
 app.add_middleware(
@@ -75,3 +76,25 @@ async def get_hubspot_credentials_integration(user_id: str = Form(...), org_id: 
 @app.post('/integrations/hubspot/load')
 async def get_hubspot_items(credentials: str = Form(...)):
     return await get_items_hubspot(credentials)
+
+# Slack
+@app.post('/integrations/slack/authorize')
+async def authorize_slack_integration(user_id: str = Form(...), org_id: str = Form(...)):
+    return await authorize_slack(user_id, org_id)
+
+@app.get('/integrations/slack/oauth2callback')
+async def oauth2callback_slack_integration(request: Request):
+    return await oauth2callback_slack(request)
+
+@app.post('/integrations/slack/credentials')
+async def get_slack_credentials_integration(user_id: str = Form(...), org_id: str = Form(...)):
+    return await get_slack_credentials(user_id, org_id)
+
+@app.post('/integrations/slack/load')
+async def get_slack_items(credentials: str = Form(...)):
+    return await get_items_slack(credentials)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, 
+                ssl_keyfile="localhost.key", ssl_certfile="localhost.crt")
